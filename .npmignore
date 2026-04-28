@@ -1,0 +1,8 @@
+node_modules
+src
+tests
+jest.config.ts
+tsup.config.ts
+tsconfig.json
+.github
+.gitignore
