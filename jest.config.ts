@@ -6,6 +6,8 @@ const config: Config = {
   extensionsToTreatAsEsm: ['.ts'],
   moduleNameMapper: {
     '^(\\.{1,2}/.*)\\.js$': '$1',
+    // chalk 5.x is ESM-only with Node subpath imports Jest can't load from node_modules here.
+    '^chalk$': '<rootDir>/tests/__mocks__/chalk.ts',
   },
   transform: {
     '^.+\\.tsx?$': [

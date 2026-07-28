@@ -21,7 +21,7 @@ async function main() {
       const packageJson = await fs.readJson(packageJsonPath);
       version = packageJson.version;
     }
-  } catch (e) {
+  } catch {
     // Ignore version read error
   }
 
@@ -34,9 +34,13 @@ async function main() {
     .command('init')
     .description('Initialize a new Node.js Hexagonal Architecture project')
     .argument('<project-name>', 'Name of the project')
-    .action(async (projectName) => {
+    .option('--framework <framework>', 'Fastify | Express | Koa')
+    .option('--orm <orm>', 'Prisma | Drizzle | Mongoose | None')
+    .option('--validation <validation>', 'Zod | ClassValidator | None')
+    .option('--auth <auth>', 'JWT | None')
+    .action(async (projectName, options) => {
       try {
-        await initCommand(projectName);
+        await initCommand(projectName, options);
       } catch (error: any) {
         console.error(chalk.red(`\nError during initialization: ${error.message}`));
         process.exit(1);
@@ -48,9 +52,17 @@ async function main() {
     .description('Generate a new Hexagonal vertical slice (Resource)')
     .argument('<resource-name>', 'Name of the resource (e.g. User, Product)')
     .argument('[fields...]', 'Fields for the domain entity (e.g. name:string price:number)')
-    .action(async (resourceName, fields) => {
+    .option('--protect', 'Require a valid JWT (and, with --roles, specific roles) to hit this resource\'s routes')
+    .option('--roles <roles>', 'Comma-separated roles required when --protect is set (e.g. admin,editor)')
+    .option('--idempotent', 'Cache the response of this resource\'s POST (create) route by Idempotency-Key header')
+    .action(async (resourceName, fields, options) => {
       try {
-        await generateCommand(resourceName, fields);
+        const roles = options.roles ? String(options.roles).split(',').map((r: string) => r.trim()).filter(Boolean) : [];
+        await generateCommand(resourceName, fields, {
+          protect: Boolean(options.protect),
+          roles,
+          idempotent: Boolean(options.idempotent),
+        });
       } catch (error: any) {
         console.error(chalk.red(`\nError during generation: ${error.message}`));
         process.exit(1);
